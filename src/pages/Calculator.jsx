@@ -28,7 +28,6 @@ defaults.plugins.title.color = "black";
 
 const StartupBudgetCalculator = () => {
   const [currentStep, setCurrentStep] = useState(1);
-  const [estimatedBudget, setEstimatedBudget] = useState({});
   const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     build_types_input: "",
@@ -40,6 +39,7 @@ const StartupBudgetCalculator = () => {
     backend_Tech: "",
     Marketing_package: "",
     Time_Duration: "",
+    product_desc: ""
   });
 
   const dataArray = [
@@ -62,95 +62,6 @@ const StartupBudgetCalculator = () => {
       },
     ],
   };
-
- const MultiSelect = ({
-  value = [],        // now value is an array of strings (option.value)
-  onChange,
-  options,
-  placeholder,
-  className,
-  id,
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const handleToggle = (option) => {
-    const isSelected = value.includes(option.value);
-    if (isSelected) {
-      onChange(value.filter((item) => item !== option.value)); // remove value
-    } else {
-      onChange([...value, option.value]); // add value
-    }
-  };
-
-  const removeItem = (optionValue) => {
-    onChange(value.filter((item) => item !== optionValue)); // remove value
-  };
-
-  return (
-    <div className={`relative ${className}`}>
-      <div
-        className="w-full p-4 border-2 rounded-lg bg-white border-[#5b21b6] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed] text-slate-700 font-medium outline-none transition flex flex-wrap items-center gap-2 cursor-pointer"
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        {value.length === 0 ? (
-          <span className="text-gray-500">{placeholder}</span>
-        ) : (
-          <>
-            {value.map((val, index) => {
-              const option = options.find((o) => o.value === val); // find label by value
-              return (
-                <span
-                  key={index}
-                  className="bg-purple-100 text-purple-800 px-2 py-1 rounded text-sm flex items-center gap-1"
-                >
-                  {option?.label}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeItem(val);
-                    }}
-                    className="text-purple-600 hover:text-purple-800"
-                  >
-                    <FaTimes size={10} />
-                  </button>
-                </span>
-              );
-            })}
-          </>
-        )}
-        {/* Arrow icon always at right */}
-        <span className="ml-auto text-gray-400">▼</span>
-      </div>
-
-      {isOpen && (
-        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded shadow-lg max-h-32 overflow-y-auto">
-          {options.map((option) => {
-            const isSelected = value.includes(option.value);
-            return (
-              <div
-                key={option.value}
-                className={`px-4 py-2 cursor-pointer hover:bg-gray-100 flex items-center gap-2 ${
-                  isSelected ? "bg-purple-50" : ""
-                }`}
-                onClick={() => handleToggle(option)}
-              >
-                <input
-                  type="checkbox"
-                  checked={isSelected}
-                  readOnly
-                  className="text-purple-600"
-                />
-                <span className={isSelected ? "text-purple-800 font-medium" : ""}>
-                  {option.label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-};
 
 
   const chartOptions = {
@@ -186,6 +97,97 @@ const StartupBudgetCalculator = () => {
 
   const totalEstimate = dataArray.reduce((sum, item) => sum + item.value, 0);
 
+  const MultiSelect = ({
+    value = [], // now value is an array of strings (option.value)
+    onChange,
+    options,
+    placeholder,
+    className,
+    id,
+  }) => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    const handleToggle = (option) => {
+      const isSelected = value.includes(option.value);
+      if (isSelected) {
+        onChange(value.filter((item) => item !== option.value)); // remove value
+      } else {
+        onChange([...value, option.value]); // add value
+      }
+    };
+
+    const removeItem = (optionValue) => {
+      onChange(value.filter((item) => item !== optionValue)); // remove value
+    };
+
+    return (
+      <div className={`relative ${className}`}>
+        <div
+          className="w-full p-4 border-2 rounded-lg bg-white border-[#5b21b6] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed] text-slate-700 font-medium outline-none transition flex flex-wrap items-center gap-2 cursor-pointer"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {value.length === 0 ? (
+            <span className="text-gray-500">{placeholder}</span>
+          ) : (
+            <>
+              {value.map((val, index) => {
+                const option = options.find((o) => o.value === val); // find label by value
+                return (
+                  <span
+                    key={index}
+                    className="bg-purple-100 text-purple-800 px-2 py-1 rounded text-sm flex items-center gap-1"
+                  >
+                    {option?.label}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeItem(val);
+                      }}
+                      className="text-purple-600 hover:text-purple-800"
+                    >
+                      <FaTimes size={10} />
+                    </button>
+                  </span>
+                );
+              })}
+            </>
+          )}
+          {/* Arrow icon always at right */}
+          <span className="ml-auto text-gray-400">▼</span>
+        </div>
+
+        {isOpen && (
+          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded shadow-lg max-h-32 overflow-y-auto">
+            {options.map((option) => {
+              const isSelected = value.includes(option.value);
+              return (
+                <div
+                  key={option.value}
+                  className={`px-4 py-2 cursor-pointer hover:bg-gray-100 flex items-center gap-2 ${
+                    isSelected ? "bg-purple-50" : ""
+                  }`}
+                  onClick={() => handleToggle(option)}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    readOnly
+                    className="text-purple-600"
+                  />
+                  <span
+                    className={isSelected ? "text-purple-800 font-medium" : ""}
+                  >
+                    {option.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const projectTypes = [
     { label: "Website", value: "website" },
     { label: "Android App", value: "mobile_android" },
@@ -196,27 +198,27 @@ const StartupBudgetCalculator = () => {
     { label: "Other", value: "other" },
   ];
 
-  const projectUpgrade = [
+  const productType = [
     {
-      label: "New",
+      label: "Product Develop",
       value: "new",
       icon: <FaPlus size={48} />,
     },
     {
-      label: "Enhance Existing",
+      label: "Product Enhance",
       value: "upgrade",
       icon: <RefreshCcw size={48} />,
     },
     {
-      label: "maintain existing",
+      label: "Product Maintain",
       value: "maintain",
       icon: <Wrench size={48} />,
     },
   ];
 
   const serviceTypes = [
-    { label: "Frontend", value: "frontend", icon: <FaDesktop size={48} /> },
     { label: "Backend", value: "backend", icon: <FaDatabase size={48} /> },
+    { label: "Frontend", value: "frontend", icon: <FaDesktop size={48} /> },
     {
       label: "Marketing",
       value: "marketing",
@@ -301,11 +303,10 @@ const StartupBudgetCalculator = () => {
   };
 
   const handleSubmit = (e) => {
-  e.preventDefault(); // prevent page reload
-  console.log("Form Data Submitted:", formData);
-  handleNext()
-};
-
+    e.preventDefault(); // prevent page reload
+    console.log("Form Data Submitted:", formData);
+    handleNext();
+  };
 
   const renderStep1 = () => (
     <div className="bg-gradient-to-br from-white to-[#e0f2fe] rounded-xl p-8 shadow-lg border border-slate-200">
@@ -319,12 +320,12 @@ const StartupBudgetCalculator = () => {
 
       {/* Project Type Section */}
       <label className="block text-sm font-semibold text-[#4338ca] mb-2">
-        Select your Project Type{" "}
+        Select your Product Type{" "}
         <span className="text-[#7c3aed] font-bold">New & Upgrade</span>
       </label>
 
       <div className="flex flex-wrap gap-4 mb-4">
-        {projectUpgrade.map((type, index) => {
+        {productType.map((type, index) => {
           const isSelected = formData.project_type === type.value;
 
           return (
@@ -376,10 +377,10 @@ const StartupBudgetCalculator = () => {
 
       {/* Service Type Dropdown */}
       <label
-        className="block text-sm font-semibold text-[#4338ca]"
+        className="block mb-2 text-sm font-semibold text-[#4338ca]"
         htmlFor="buidtype"
       >
-        What type of Service do you need?
+        Which type of Product do you need for your startup?
       </label>
       <div className="relative mb-4">
         <select
@@ -388,10 +389,10 @@ const StartupBudgetCalculator = () => {
           onChange={(e) =>
             handleInputChange("build_types_input", e.target.value)
           }
-          className="w-full p-4 border-2 rounded-lg appearance-none bg-white border-[#5b21b6] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed] text-slate-700 font-medium outline-none transition"
+          className="w-full  p-4 border-2 rounded-lg appearance-none bg-white border-[#5b21b6] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed] text-slate-700 font-medium outline-none transition"
         >
           <option value="" className="text-slate-400">
-            Select service
+           -- Select your strtup product --
           </option>
           {projectTypes.map((type, index) => (
             <option key={index} value={type.value} className="text-slate-700">
@@ -408,6 +409,16 @@ const StartupBudgetCalculator = () => {
           {errors.build_types_input}
         </p>
       )}
+
+     <textarea
+     value={formData.product_desc}
+  className="w-full h-24 p-4 border-2 rounded-lg bg-gray-50 border-[#5b21b6] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed]
+             text-gray-800 font-semibold text-lg resize-none shadow-sm 
+             placeholder-gray-400 outline-none transition duration-300"
+  placeholder="Describe your product..."
+  onChange={(e)=> handleInputChange("product_desc", e.target.value)}
+></textarea>
+
 
       {/* Navigation Button */}
       <div className="flex justify-end mt-6">
@@ -480,12 +491,11 @@ const StartupBudgetCalculator = () => {
       {/* Dynamic Inputs Based on Selection */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
         {/* Frontend New/Upgrade */}
-        {formData.service_type.includes("frontend") &&
-          (formData.project_type === "new" ||
-            formData.project_type === "upgrade") && (
-            <>
+        {formData.service_type.includes("frontend") && (
+          <>
+            {formData.project_type === "new" && (
               <div>
-                <label className="block mb-2 font-medium text-[#4338ca]">
+                <label className="block w-full mb-2 font-medium text-[#4338ca]">
                   How many pages you want
                 </label>
                 <input
@@ -502,6 +512,9 @@ const StartupBudgetCalculator = () => {
                   min={1}
                 />
               </div>
+            )}
+
+            {(formData.project_type === "upgrade" || formData.project_type === "maintain") && (
               <div>
                 <label className="block mb-2 font-medium text-[#4338ca]">
                   Select Frontend Technology
@@ -521,50 +534,30 @@ const StartupBudgetCalculator = () => {
                   ))}
                 </select>
               </div>
-            </>
-          )}
+            )}
+          </>
+        )}
 
-        {/* Frontend Maintain */}
-        {formData.project_type === "maintain" &&
-          formData.service_type.includes("frontend") && (
-            <div>
-              <label className="block mb-2 font-medium text-[#4338ca]">
-                Select Frontend Technology
-              </label>
-              <select
-                value={formData.Frontend_stack}
-                onChange={(e) =>
-                  handleInputChange("Frontend_stack", e.target.value)
-                }
-                className="w-full p-4 border-2 rounded-lg bg-white border-[#5b21b6] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed] text-slate-700 font-medium outline-none transition"
-              >
-                <option value="">Select Technology</option>
-                {tanstackFrontend.map((type, index) => (
-                  <option key={index} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
 
         {/* Backend New/Upgrade */}
-        {formData.service_type.includes("backend") &&
-          (formData.project_type === "new" ||
-            formData.project_type === "upgrade") && (
-            <>
+        {formData.service_type.includes("backend") && (
+          <>
+            {formData.project_type === "new" && (
               <div>
                 <label className="block mb-2 font-medium text-[#4338ca]">
                   Select List of modules
                 </label>
-                 <MultiSelect
-        value={formData.backend_modules}
-         onChange={(val) => handleInputChange("backend_modules", val)}
-        options={backendModuleOptions}
-        placeholder="Choose backend modules"
-        className="w-full"
-      />
+                <MultiSelect
+                  value={formData.backend_modules}
+                  onChange={(val) => handleInputChange("backend_modules", val)}
+                  options={backendModuleOptions}
+                  placeholder="Choose backend modules"
+                  className="w-full"
+                />
               </div>
+            )}
+
+            {(formData.project_type === "upgrade" || formData.project_type === "maintain") && (
               <div>
                 <label className="block mb-2 font-medium text-[#4338ca]">
                   Select Backend Tech
@@ -584,32 +577,10 @@ const StartupBudgetCalculator = () => {
                   ))}
                 </select>
               </div>
-            </>
-          )}
+            )}
+          </>
+        )}
 
-        {/* Backend Maintain */}
-        {formData.project_type === "maintain" &&
-          formData.service_type.includes("backend") && (
-            <div>
-              <label className="block mb-2 font-medium text-[#4338ca]">
-                Select Backend Tech
-              </label>
-              <select
-                value={formData.backend_Tech}
-                onChange={(e) =>
-                  handleInputChange("backend_Tech", e.target.value)
-                }
-                className="w-full p-4 border-2 rounded-lg bg-white border-[#5b21b6] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed] text-slate-700 font-medium outline-none transition"
-              >
-                <option value="">-- Select Technology --</option>
-                {backendTech.map((type, index) => (
-                  <option key={index} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
 
         {/* Marketing New */}
         {formData.project_type === "new" &&
@@ -641,7 +612,7 @@ const StartupBudgetCalculator = () => {
                 <input
                   type="number"
                   value={formData.Time_Duration}
-                  placeholder="Time period"
+                  placeholder="add months"
                   onChange={(e) =>
                     handleInputChange("Time_Duration", e.target.value)
                   }
